@@ -178,12 +178,62 @@
       (row "headings" (%number->str (%headings blocks)))
       (row "words" (%number->str (%words blocks))))))
 
+; The destinations of the images in BLOCKS, in order: in a heading's, a
+; paragraph's or a table cell's inlines, and in the blocks a quote or an
+; item holds.
+(def %image-dests
+  (fn (self blocks)
+    (def in-line
+      (fn (walk inlines)
+        (List flat-map
+          (fn (_ x)
+            (match ((str? x) ())
+                   ((eq? (first x) (lit image)) (list (List ref 1 x)))
+                   ((match ((eq? (first x) (lit emph)) #t) (#t (eq? (first x) (lit strong)))) (walk (List ref 1 x)))
+                   ((eq? (first x) (lit link)) (walk (List ref 3 x)))
+                   (#t ())))
+          inlines)))
+    (List flat-map
+      (fn (_ b)
+        (match ((eq? (first b) (lit heading)) (in-line (List ref 2 b)))
+               ((eq? (first b) (lit paragraph)) (in-line (List ref 1 b)))
+               ((eq? (first b) (lit block-quote)) (self (List ref 1 b)))
+               ((eq? (first b) (lit list)) (List flat-map (fn (_ item) (self item)) (List ref 4 b)))
+               ((eq? (first b) (lit table)) (List flat-map (fn (_ row) (List flat-map in-line row)) (List ref 3 b)))
+               (#t ())))
+      blocks)))
+; The files the images of BLOCKS name, each (DEST . FILE), FILE its bytes
+; (BUF 0 SIZE), once each: a destination is a file's path from the folder
+; PATH is in, or from here for standard input.  One with a scheme, a URL,
+; and one that is not a file to read are left out, and the image is its
+; alternative text.
+(def %image-files
+  (fn (_ path blocks)
+    (def dir
+      (match ((str=? path "-") "")
+             (#t ((fn (_ parts) (match ((null? (rest parts)) "") (#t (Str8 append (Str8 join "/" (List init parts)) "/"))))
+                  (Str8 split "/" path)))))
+    (def scheme? (fn (_ d) ((fn (_ at) (match ((null? at) #f) (#t ((fn (_ slash) (match ((null? slash) #t) (#t (< at slash)))) (Str8 index-of "/" d))))) (Str8 index-of ":" d))))
+    (def file
+      (fn (_ d)
+        ((fn (_ full)
+           (match ((not (eq? (guard (e ()) (File type full)) (lit file))) ())
+                  (#t (guard (e ()) (list (pair d (list (File read-all full) 0 (rest (Assoc find (lit size) (File stat full))))))))))
+         (match ((match ((str=? d "") #t) ((str=? (Str8 sub 0 1 d) "/") #t) (#t #f)) d) (#t (Str8 append dir d))))))
+    (List flat-map (fn (_ d) (match ((scheme? d) ()) (#t (file d))))
+      (List fold (fn (_ seen d) (match ((List includes? d seen) seen) (#t (List append seen (list d))))) () (%image-dests blocks)))))
+; BLOCKS written as FORMAT under TITLE, text WIDTH columns wide; a PDF
+; with the pictures of the image files beside PATH.
+(def %write
+  (fn (_ format blocks title width path)
+    (Document write format blocks title width (match ((str=? format "pdf") (%image-files path blocks)) (#t ())))))
+
 ; The document at PATH, read as FROM (nil: as it says) and written as TO,
 ; text WIDTH columns wide: the file, (BUF START LENGTH).
 (def doc-convert
   (fn (_ path from to width)
     (def doc (doc-open path from))
-    (Document write to (rest (rest doc)) (first (rest doc)) width)))
+    (%write to (rest (rest doc)) (first (rest doc)) width path)))
 
 ; The whole of FILE, (BUF START LENGTH), written to FD.
 (def %emit
@@ -257,7 +307,7 @@
            (match ((not (= status 0)) (pair status #f))
                   ((str=? before after) (pair 0 #f))
                   (#t (do (%save (match ((null? output) path) (#t output))
-                                 (Document write format (rest (Document read "markdown" after)) (first (rest doc)) width))
+                                 (%write format (rest (Document read "markdown" after)) (first (rest doc)) width path))
                           (pair 0 #t)))))
          (%scratch) (first (Document write "markdown" (rest (rest doc)))))))))
 

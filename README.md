@@ -67,13 +67,20 @@ the first as it was.
 |---|---|---|---|
 | `markdown` | `.md` `.markdown` `.mdown` | CommonMark | CommonMark |
 | `html` | `.html` `.htm` | Its headings, paragraphs, lists, quotes, code, links and tables | A page under the document's title |
-| `pdf` | `.pdf` | Its text as headings and paragraphs, bold and italic kept | US Letter pages in Helvetica and Courier |
+| `pdf` | `.pdf` | Its headings, paragraphs, lists, quotes, code, links, tables and pictures, bold and italic kept | US Letter pages in Helvetica and Courier, with pictures |
 | `text` | `.txt` `.text` | One block that keeps its lines | The document laid out in columns |
 
 `-l`, `--list`, prints the formats.  A file's format is its name's ending;
 a file that begins with a PDF's signature is a PDF whatever its name, and
 a file no format claims is read as text.  `-f FORMAT`, `--from FORMAT`,
 reads the file as that format whatever its name.
+
+A document written as a PDF holds its images as pictures, read from the
+files they name: a destination is a path from the folder the document is
+in, or from here for standard input, and a JPEG, PNG or GIF there is the
+picture.  An image a URL names, or whose file is not there, is its
+alternative text.  A PDF's picture read back is an image of its
+alternative text, its file not named.
 
 The formats are x-lang's: `x/codec/document` names them and reads and
 writes them, and a format added there is one this command has.
