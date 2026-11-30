@@ -83,7 +83,17 @@ doc-info says what it is, and doc-convert writes it in another format.
 (write (list (Document format "out" (first out)) (first back) (first (Document write "text" (rest back) () 80))))
 ```
 ---
-    ("pdf" "Notes" "Notes\n\nA small document with a link and code.\n\n• one\n• two\n\nMore\n\nquoted\n")
+    ("pdf" "Notes" "Notes\n\nA small document with a link and code.\n\n• one\n• two\n\nMore\n\n│ quoted\n")
+
+### Markdown as a PDF with its images' files beside it: a picture for each file there, read back as an image of its alternative text; one a URL names, or with no file, is its alternative text
+
+```doc
+(import x/codec/document)
+(def out (doc-convert "tests/fixtures/pictures.md" () "pdf" 80))
+(write (rest (Document read "pdf" (first out) (List ref 2 out))))
+```
+---
+    (('heading 1 ("Pictures")) ('paragraph ("Two pictures from files beside this one, one a URL names and one whose file is not there.")) ('paragraph (('image "" () ("a dot")))) ('paragraph (('image "" () ("a gif")))) ('paragraph ("far")) ('paragraph ("gone")))
 
 ## standard input
 

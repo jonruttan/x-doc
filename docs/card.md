@@ -43,7 +43,7 @@ x -l doc -- none.md 2>/dev/null; echo $? -> 1
 |------------|----------------------------|----------------------------------|
 | `markdown` | `.md` `.markdown` `.mdown` | CommonMark, both ways            |
 | `html`     | `.html` `.htm`             | its blocks; a page under a title |
-| `pdf`      | `.pdf`                     | its text; US Letter pages        |
+| `pdf`      | `.pdf`                     | its blocks; pages with pictures  |
 | `text`     | `.txt` `.text`             | one block; laid out in columns   |
 
 | A file's format is         | When                                       |
@@ -65,7 +65,7 @@ x -l doc -- none.md 2>/dev/null; echo $? -> 1
 
 | Here                                     | In a converter you may know     |
 |------------------------------------------|---------------------------------|
-| a PDF read back has a nested list flat   | structure kept                  |
+| a PDF's picture read back names no file  | the image's file kept           |
 | `-e` on a PDF writes it again whole      | the layout kept                 |
 | piped input is text unless `-f` says     | Markdown assumed                |
 
