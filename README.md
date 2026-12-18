@@ -79,8 +79,8 @@ A document written as a PDF holds its images as pictures, read from the
 files they name: a destination is a path from the folder the document is
 in, or from here for standard input, and a JPEG, PNG or GIF there is the
 picture.  An image a URL names, or whose file is not there, is its
-alternative text.  A PDF's picture read back is an image of its
-alternative text, its file not named.
+alternative text.  A PDF's picture read back is an image with its file,
+title and alternative text.
 
 The formats are x-lang's: `x/codec/document` names them and reads and
 writes them, and a format added there is one this command has.
