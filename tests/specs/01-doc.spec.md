@@ -85,7 +85,7 @@ doc-info says what it is, and doc-convert writes it in another format.
 ---
     ("pdf" "Notes" "Notes\n\nA small document with a link and code.\n\n• one\n• two\n\nMore\n\n│ quoted\n")
 
-### Markdown as a PDF with its images' files beside it: a picture for each file there, read back as an image of its alternative text; one a URL names, or with no file, is its alternative text
+### Markdown as a PDF with its images' files beside it: a picture for each file there, read back as an image with its file, title and alternative text; one a URL names, or with no file, is its alternative text
 
 ```doc
 (import x/codec/document)
@@ -93,7 +93,7 @@ doc-info says what it is, and doc-convert writes it in another format.
 (write (rest (Document read "pdf" (first out) (List ref 2 out))))
 ```
 ---
-    (('heading 1 ("Pictures")) ('paragraph ("Two pictures from files beside this one, one a URL names and one whose file is not there.")) ('paragraph (('image "" () ("a dot")))) ('paragraph (('image "" () ("a gif")))) ('paragraph ("far")) ('paragraph ("gone")))
+    (('heading 1 ("Pictures")) ('paragraph ("Two pictures from files beside this one, one a URL names and one whose file is not there.")) ('paragraph (('image "dot.png" () ("a dot")))) ('paragraph (('image "dot.gif" "Its title" ("a gif")))) ('paragraph ("far")) ('paragraph ("gone")))
 
 ## standard input
 

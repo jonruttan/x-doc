@@ -65,7 +65,6 @@ x -l doc -- none.md 2>/dev/null; echo $? -> 1
 
 | Here                                     | In a converter you may know     |
 |------------------------------------------|---------------------------------|
-| a PDF's picture read back names no file  | the image's file kept           |
 | `-e` on a PDF writes it again whole      | the layout kept                 |
 | piped input is text unless `-f` says     | Markdown assumed                |
 
