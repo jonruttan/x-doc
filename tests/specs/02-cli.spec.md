@@ -10,10 +10,10 @@ is what usage prints.  doc-main answers the exit status.
 
 ```doc
 (def text (Opts usage doc-options))
-(write (List map (fn (_ s) (Str8 includes? s text)) (list "-t,--to" "-f,--from" "-i,--info" "-l,--list" "-w,--width" "-V,--version" "-h,--help" "x -l doc --")))
+(write (List map (fn (_ s) (Str8 includes? s text)) (list "-t,--to" "-f,--from" "-i,--info" "--strip-highlights" "--strip-notes" "--strip-annotations" "-l,--list" "-w,--width" "-V,--version" "-h,--help" "x -l doc --")))
 ```
 ---
-    (#t #t #t #t #t #t #t #t)
+    (#t #t #t #t #t #t #t #t #t #t #t)
 
 ## the status
 

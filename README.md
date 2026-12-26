@@ -11,6 +11,7 @@ reads Markdown, HTML, PDF and plain text, and writes each of them.
     x -l doc -- FILE OUTPUT
     x -l doc -- -t FORMAT FILE [OUTPUT]
     x -l doc -- -e FILE [OUTPUT]
+    x -l doc -- --strip-annotations FILE [OUTPUT]
     x -l doc -- -l | -V | -h
 
 ## Showing
@@ -61,6 +62,33 @@ a PDF keeps its text, its headings and its lists, and loses its layout,
 its fonts and whatever the reader does not read.  An output file leaves
 the first as it was.
 
+## Stripping annotations
+
+A reader's highlights and sticky notes are annotations, laid over a PDF's
+pages.  These write the PDF without them:
+
+| Option | Takes off |
+|---|---|
+| `--strip-highlights` | The highlights |
+| `--strip-notes` | The sticky notes |
+| `--strip-annotations` | Both |
+
+    x -l doc -- --strip-annotations book.pdf
+    x -l doc -- --strip-highlights book.pdf plain.pdf
+
+With no output file, `book.pdf` is written as `book-clean.pdf` beside it,
+over a file already there.  Standard input's goes to standard output.
+The pop-up of each annotation goes with it.  Links, form fields and every
+other kind of annotation, an underline or a drawing among them, stay.
+
+The pages keep their layout: the file's own bytes are written as they are,
+with an update after them that empties the annotations.  What they held is
+still in the file's bytes, so this does not remove anything private.
+
+An annotation written into a page itself, not as an object of its own,
+cannot be taken off this way.  The rest are, the file is written, and how
+many were left is said with exit status 1.
+
 ## Formats
 
 | Format | Endings | Read as | Written as |
@@ -95,7 +123,7 @@ a PDF or `--from` names its format.
 ## Exit status
 
 0 when the document was shown or written, 1 when the file could not be
-read or the output written, 2 for a command line refused.
+read or the output written, or an annotation could not be stripped, 2 for a command line refused.
 
 ## Install
 
