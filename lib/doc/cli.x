@@ -11,6 +11,8 @@
 ;   x -l doc -- FILE OUTPUT             the document written as OUTPUT's format
 ;   x -l doc -- -t FORMAT FILE          the document written as FORMAT
 ;   x -l doc -- -e FILE [OUTPUT]        the document edited as Markdown
+;   x -l doc -- --strip-annotations FILE [OUTPUT]
+;                                       a PDF without its highlights and notes
 ;
 ; The formats are the platform's: (Document formats) names them, (Document
 ; read) reads a file as one and (Document write) writes one.  A file's
@@ -38,6 +40,9 @@
           (Opts arg "-f" "--from" "FORMAT" "Read FILE as FORMAT, whatever its name")
           (Opts flag "-i" "--info" "Print the document's format, title and size, and exit")
           (Opts flag "-e" "--edit" "Edit the document as Markdown in $VISUAL, $EDITOR or vi, and write it back, to OUTPUT if given")
+          (Opts flag "--strip-highlights" "Write a PDF without its highlights, to OUTPUT or beside FILE with -clean in its name")
+          (Opts flag "--strip-notes" "Write a PDF without its sticky notes, the same way")
+          (Opts flag "--strip-annotations" "Write a PDF without its highlights and its sticky notes, the same way")
           (Opts flag "-l" "--list" "Print the formats and the endings each is known by, and exit")
           (Opts arg "-w" "--width" "N" "Columns of text: the terminal's, or 80, unless given; 10 at least")
           (Opts flag "-V" "--version" "Print the version and exit")
@@ -311,6 +316,88 @@
                           (pair 0 #t)))))
          (%scratch) (first (Document write "markdown" (rest (rest doc)))))))))
 
+; --- annotations --------------------------------------------------------------
+
+(def %tagged? (fn (_ x tag) (match ((pair? x) (eq? (first x) tag)) (#t #f))))
+
+; The value of KEY in the PDF dictionary DICT as it is written, so that a
+; reference stays one: (Pdf lookup) answers the object it refers to.
+(def %as-written
+  (fn (_ dict key)
+    ((fn (_ e) (match ((null? e) ()) (#t (rest e))))
+     (List find (fn (_ e) (str=? (first e) key)) (rest dict)))))
+
+; The annotations of PAGE, of the open PDF F, whose subtype is among
+; SUBTYPES: each a reference, or a dictionary written into the page.
+(def %annotations
+  (fn (_ f page subtypes)
+    (def all (Pdf lookup f page "Annots"))
+    (List filter
+      (fn (_ a)
+        (def subtype (Pdf lookup f a "Subtype"))
+        (match ((%tagged? subtype (lit name)) (List includes? (first (rest subtype)) subtypes)) (#t #f)))
+      (match ((%tagged? all (lit array)) (rest all)) (#t ())))))
+
+; REFS with each object once: an update writes an object's number once.
+(def %once
+  (fn (_ refs)
+    (List fold
+      (fn (_ kept r)
+        (match ((List any? (fn (_ k) (= (List ref 1 k) (List ref 1 r))) kept) kept)
+               (#t (pair r kept))))
+      () refs)))
+
+; The PDF at PATH without the annotations whose subtype is among SUBTYPES
+; ("Highlight", "Text"): (FILE STRIPPED LEFT), FILE its bytes (BUF 0 SIZE).
+; Each one and its pop-up is written as null in an update after the file's
+; own bytes, so the pages stay as they are laid out.  LEFT counts those
+; written into a page itself: they have no number for an update to name.
+(def doc-strip
+  (fn (_ path subtypes)
+    (import x/codec/pdf)
+    (def got (%file path))
+    (def f (Pdf open (first got) (rest got)))
+    (def found (List flat-map (fn (_ page) (%annotations f page subtypes)) (Pdf pages f)))
+    (def ref? (fn (_ x) (%tagged? x (lit ref))))
+    (def named (%once (List filter ref? found)))
+    (def pop-ups (List filter ref? (List map (fn (_ a) (%as-written (Pdf resolve f a) "Popup")) named)))
+    (list
+      (match ((null? named) (list (first got) 0 (rest got)))
+             (#t (Pdf append f (List map (fn (_ r) (list (List ref 1 r) (List ref 2 r) ())) (%once (List append named pop-ups))))))
+      (List length named)
+      (List length (List filter (fn (_ a) (not (ref? a))) found)))))
+
+; The name a stripped PDF is given when none is: book.pdf's is
+; book-clean.pdf.
+(def %clean-name
+  (fn (_ path)
+    (Str8 append
+      (match ((Str8 ends? ".pdf" path) (Str8 sub 0 (- (Str8 length path) 4) path)) (#t path))
+      "-clean.pdf")))
+
+; The subtypes the strip options in OPTS name; none when none is given.
+(def %stripped
+  (fn (_ opts)
+    (def both? (Opts on? opts "--strip-annotations"))
+    (List append
+      (match (both? (list "Highlight")) ((Opts on? opts "--strip-highlights") (list "Highlight")) (#t ()))
+      (match (both? (list "Text")) ((Opts on? opts "--strip-notes") (list "Text")) (#t ())))))
+
+; The PDF at PATH stripped and written, to OUTPUT, or beside it when
+; OUTPUT is nil; standard input's goes to standard output then.  The exit
+; status: 1 when an annotation could not be taken off.
+(def %strip
+  (fn (_ path output subtypes)
+    (def made (doc-strip path subtypes))
+    (def to (match ((not (null? output)) output) ((str=? path "-") ()) (#t (%clean-name path))))
+    (match ((null? to) (%emit 1 (first made)))
+           (#t (do (%save to (first made))
+                   (%say 1 (Str8 append "stripped " (%number->str (List ref 1 made)) ": " to "\n")))))
+    (match ((= (List ref 2 made) 0) 0)
+           (#t (do (%say 2 (Str8 append "x-doc: " (%number->str (List ref 2 made))
+                                        " written into the pages themselves could not be stripped: " path "\n"))
+                   1)))))
+
 ; The terminal's columns, 80 when it will not say or says fewer than 10.
 (def %terminal
   (fn (_)
@@ -346,6 +433,8 @@
     (def to (Opts value opts "-t"))
     (def given (Opts value opts "-w"))
     (def width (match ((null? given) ()) (#t (%to-int given))))
+    (def stripped (%stripped opts))
+    (def pdf? (fn (_ f) (match ((null? f) #t) (#t (str=? f "pdf")))))
     (def refuse (fn (_ text) (%say 2 (Str8 append "x-doc: " text "\n")) 2))
     (def named (fn (_ f) (match ((null? f) #t) (#t (%format? f)))))
     (match
@@ -363,10 +452,20 @@
         (refuse "--edit takes a file, not standard input"))
       ((match ((not (null? to)) #f) ((null? (rest files)) #f) (#t (null? (Document format (first (rest files))))))
         (refuse (Str8 append "no format is known by this name, name one with --to: " (first (rest files)))))
+      ((match ((null? stripped) #f) ((Opts on? opts "-i") #t) (#t (Opts on? opts "-e")))
+        (refuse "a --strip option is not taken with --info or --edit"))
+      ((match ((null? stripped) #f)
+              ((not (pdf? from)) #t)
+              ((not (pdf? to)) #t)
+              ((null? (rest files)) #f)
+              (#t (match ((null? to) (not (pdf? (Document format (first (rest files)))))) (#t #f))))
+        (refuse "a --strip option reads a PDF and writes one"))
       (#t
         (guard (e (do (%say 2 (Str8 append "x-doc: " (%err-text e) ": " (first files) "\n")) 1))
           (match
             ((Opts on? opts "-i") (do (%say 1 (doc-info (first files) from)) 0))
+            ((not (null? stripped))
+              (%strip (first files) (match ((null? (rest files)) ()) (#t (first (rest files)))) stripped))
             ((Opts on? opts "-e")
               ; The launcher holds descriptor 0 and the terminal waits on 3:
               ; it is taken back, so the editor has it.
@@ -385,4 +484,4 @@
                   (doc-convert (first files) from (%target to output) (%columns width))))
                (match ((null? (rest files)) ()) (#t (first (rest files))))))))))))
 
-(provide doc/cli doc-version doc-main doc-options doc-open doc-info doc-convert doc-input doc-edit)
+(provide doc/cli doc-version doc-main doc-options doc-open doc-info doc-convert doc-input doc-edit doc-strip)

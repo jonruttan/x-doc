@@ -8,11 +8,13 @@ x -l doc -- -i FILE
 x -l doc -- FILE OUTPUT
 x -l doc -- -t FORMAT FILE [OUTPUT]
 x -l doc -- -e FILE [OUTPUT]
+x -l doc -- --strip-annotations FILE [OUTPUT]
 printf '*a* b\n' | x -l doc -- -f markdown - -> a b
 printf '<h1>Hi</h1>' | x -l doc -- -f html -t markdown - -> # Hi
 printf '# Hi\n' | x -l doc -- -f markdown -t html - | grep h1 -> <h1>Hi</h1>
 x -l doc -- -t markdown tests/fixtures/page.html | head -1 -> # Page
 x -l doc -- -i tests/fixtures/hello.pdf | grep pages -> pages    1
+x -l doc -- --strip-notes - < tests/fixtures/hello.pdf | head -c 5 -> %PDF-
 x -l doc -- -l | head -1 -> markdown .md .markdown .mdown
 x -l doc -- -t rtf README.md 2>/dev/null; echo $? -> 2
 x -l doc -- none.md 2>/dev/null; echo $? -> 1
@@ -33,6 +35,9 @@ x -l doc -- none.md 2>/dev/null; echo $? -> 1
 | `-f FORMAT` | reads FILE as FORMAT, whatever its name                   |
 | `-i`        | prints the format, title, a PDF's pages, headings, words  |
 | `-e`        | edits it as Markdown in `$VISUAL`, `$EDITOR` or `vi`       |
+| `--strip-highlights` | writes `x.pdf` as `x-clean.pdf`, no highlights |
+| `--strip-notes` | the same, no sticky notes |
+| `--strip-annotations` | the same, neither of them |
 | `-l`        | prints the formats and the endings each is known by       |
 | `-w N`      | columns of text; the terminal's or 80 unless given        |
 | `-V` `-h`   | the version; the help                                     |
@@ -58,7 +63,7 @@ x -l doc -- none.md 2>/dev/null; echo $? -> 1
 | Status | Means                                               |
 |--------|-----------------------------------------------------|
 | `0`    | the document was shown or written                   |
-| `1`    | the file could not be read, or the output written   |
+| `1`    | a read or write failed, or a strip left some behind |
 | `2`    | the command line was refused                        |
 
 ## Differs

@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<</Type/Catalog/Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages/Count 2/Kids[4 0 R 5 0 R]>>
+endobj
+3 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>
+endobj
+4 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F 3 0 R>>>>/Contents 6 0 R/Annots[8 0 R 9 0 R 10 0 R 11 0 R 12 0 R]>>
+endobj
+5 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F 3 0 R>>>>/Contents 7 0 R/Annots[13 0 R 14 0 R]>>
+endobj
+6 0 obj
+<</Length 40>>
+stream
+BT /F 14 Tf 72 700 Td (First page) Tj ET
+endstream
+endobj
+7 0 obj
+<</Length 41>>
+stream
+BT /F 14 Tf 72 700 Td (Second page) Tj ET
+endstream
+endobj
+8 0 obj
+<</Type/Annot/Subtype/Highlight/C[1 1 0]/Rect[72 696 150 712]/QuadPoints[72 712 150 712 72 696 150 696]/Popup 9 0 R>>
+endobj
+9 0 obj
+<</Type/Annot/Subtype/Popup/Rect[300 600 400 700]/Parent 8 0 R>>
+endobj
+10 0 obj
+<</Type/Annot/Subtype/Text/Contents(A note)/Rect[40 700 60 720]/Popup 11 0 R>>
+endobj
+11 0 obj
+<</Type/Annot/Subtype/Popup/Rect[300 600 400 700]/Parent 10 0 R>>
+endobj
+12 0 obj
+<</Type/Annot/Subtype/Link/Rect[72 500 100 510]/Border[0 0 0]/A<</S/URI/URI(https://example.com/)>>>>
+endobj
+13 0 obj
+<</Type/Annot/Subtype/Highlight/C[1 1 0]/Rect[72 696 150 712]/QuadPoints[72 712 150 712 72 696 150 696]>>
+endobj
+14 0 obj
+<</Type/Annot/Subtype/Underline/C[1 1 0]/Rect[72 696 150 712]/QuadPoints[72 712 150 712 72 696 150 696]>>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000054 00000 n 
+0000000111 00000 n 
+0000000174 00000 n 
+0000000326 00000 n 
+0000000459 00000 n 
+0000000547 00000 n 
+0000000636 00000 n 
+0000000769 00000 n 
+0000000849 00000 n 
+0000000944 00000 n 
+0000001026 00000 n 
+0000001144 00000 n 
+0000001266 00000 n 
+trailer
+<</Size 15/Root 1 0 R>>
+startxref
+1388
+%%EOF
